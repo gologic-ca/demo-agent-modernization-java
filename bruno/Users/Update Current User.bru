@@ -1,0 +1,31 @@
+meta {
+  name: Update Current User
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/user
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "user": {
+      "email": "newemail@example.com",
+      "username": "newusername",
+      "password": "newpassword",
+      "bio": "I work at a place.",
+      "image": "https://example.com/avatar.jpg"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Update Article
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/articles/:slug
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+params:path {
+  slug: how-to-train-your-dragon
+}
+
+body:json {
+  {
+    "article": {
+      "title": "Did you train your dragon?",
+      "description": "An updated description",
+      "body": "Updated body content"
+    }
+  }
+}

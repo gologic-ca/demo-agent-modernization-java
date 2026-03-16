@@ -1,0 +1,19 @@
+meta {
+  name: Delete Article
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/articles/:slug
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  slug: how-to-train-your-dragon
+}

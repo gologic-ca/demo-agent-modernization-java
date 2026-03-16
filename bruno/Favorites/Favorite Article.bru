@@ -1,0 +1,19 @@
+meta {
+  name: Favorite Article
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/articles/:slug/favorite
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  slug: how-to-train-your-dragon
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Delete Comment
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/articles/:slug/comments/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  slug: how-to-train-your-dragon
+  id: 1
+}

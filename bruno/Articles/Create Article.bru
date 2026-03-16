@@ -1,0 +1,31 @@
+meta {
+  name: Create Article
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/articles
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+  Token: nRvyYC4soFxBdZ-F-5Nnzz5USXstR1YylsTd-mA0aKtI9HUlriGrtkf-TiuDapkLiUCogO3JOK7kwZisrHp6wA
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "article": {
+      "title": "How to train your dragon",
+      "description": "Ever wonder how?",
+      "body": "You have to believe",
+      "tagList": ["reactjs", "angularjs", "dragons"]
+    }
+  }
+}

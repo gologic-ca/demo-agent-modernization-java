@@ -1,0 +1,19 @@
+meta {
+  name: Unfollow User
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/profiles/:username/follow
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  username: johndoe
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Get User Feed
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/articles/feed
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:query {
+  limit: 20
+  offset: 0
+}
