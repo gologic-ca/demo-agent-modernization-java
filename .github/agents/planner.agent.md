@@ -1,8 +1,8 @@
 ---
 name: Planner
 description: Creates a modernization plan from the assessment in docs/gologic/MODERNIZATION_ASSESSMENT.md. Does not write code.
-model: Claude Opus 4.6 (copilot)
-tools: ['read', 'search', 'context7/*', 'web', 'memory', 'todo']
+model: Claude Haiku 4.5 (copilot)
+tools: ['read', 'search', 'context7/*', 'web', 'vscode/memory', 'todo']
 ---
 
 # Planning Agent
