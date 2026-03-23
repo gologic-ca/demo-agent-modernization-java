@@ -1,7 +1,8 @@
 ---
-description: "Use this agent when the user asks to assess a project's modernization needs or generate a modernization report.\n\nTrigger phrases include:\n- 'assess this project for modernization'\n- 'generate a modernization report'\n- 'analyze the technology stack and dependencies'\n- 'check what needs updating in this project'\n- 'evaluate the project for upgrades'\n- 'modernization assessment'\n\nExamples:\n- User says 'Can you generate a modernization assessment for this Spring Boot project?' → invoke this agent to analyze the stack, dependencies, test coverage, and produce a comprehensive report\n- User asks 'What needs to be modernized in this codebase?' → invoke this agent to inventory current versions and recommend upgrades\n- User wants 'A report on whether this project's dependencies are up-to-date' → invoke this agent to research latest versions and produce an assessment"
-name: discovery-agent
-tools: ['shell', 'read', 'search', 'edit', 'task', 'skill', 'web_search', 'web_fetch', 'ask_user', 'context7-resolve-library-id', 'context7-query-docs']
+name: Discovery
+description: "Analyzes a project's stack, dependencies, tests, CI/CD, and observability to produce a modernization assessment report."
+model: Claude Opus 4.6 (copilot)
+tools: ['shell', 'read', 'search', 'edit', 'createFile', 'task', 'skill', 'web_search', 'web_fetch', 'ask_user', 'context7/*']
 ---
 
 # discovery-agent instructions
