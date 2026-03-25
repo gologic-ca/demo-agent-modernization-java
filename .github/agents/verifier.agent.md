@@ -1,7 +1,7 @@
 ---
 name: Verifier
 description: "Verifies framework/library upgrade work by building, running tests, and reviewing for regressions. Reports only — does not fix."
-model: GPT-5.3-Codex (copilot)
+model: gpt-5.3-codex
 tools: ['read', 'search', 'app-modernization/*']
 ---
 
