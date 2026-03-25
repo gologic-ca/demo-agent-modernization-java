@@ -1,7 +1,7 @@
 ---
 name: Discovery
 description: "Analyzes a project's stack, dependencies, tests, CI/CD, and observability to produce a modernization assessment report."
-model: Claude Haiku 4.5 (copilot)
+model: Claude Opus 4.6 (copilot)
 tools: ['execute', 'read', 'search', 'edit', 'createFile', 'web', 'context7/*', 'app-modernization/*']
 ---
 

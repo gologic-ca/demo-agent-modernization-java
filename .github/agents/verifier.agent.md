@@ -1,7 +1,7 @@
 ---
 name: Verifier
 description: "Verifies framework/library upgrade work by building, running tests, and reviewing for regressions. Reports only — does not fix."
-model: Claude Haiku 4.5 (copilot)
+model: GPT-5.3-Codex (copilot)
 tools: ['read', 'search', 'app-modernization/*']
 ---
 
