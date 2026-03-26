@@ -77,9 +77,26 @@ For each phase, send the corresponding tasks from `docs/gologic/MODERNIZATION_PL
 3. Report progress after each phase
 
 ### Step 6: Verify and report
-Call the Verifier agent. It will build, run tests, and review changes for regressions. Based on its report:
-- ✅ All clear → report final results to the user
-- ❌ Build/test failures or regressions → send the specific findings to Coder to fix, then re-run Verifier
+
+Call the Verifier agent. It will build, run tests, check CVEs, and review changes for regressions.
+
+**On success:** ✅ All checks pass → commit the branch and report final results to the user.
+
+**On failure:** ❌ Any check fails → delegate a fix to Coder, then re-run Verifier. Repeat up to **3 times**. If still failing after 3 attempts, **STOP** and report to the user with the full Verifier output.
+
+#### What to send Coder when Verifier reports failures
+
+Include ALL of the following in the Coder task:
+
+1. **The exact Verifier report section(s) that failed** (Build / Tests / CVEs / Regression Review)
+2. **The full error output** — compiler errors, stack traces, CVE details, regression findings
+3. **The files involved** — extracted from the error output or regression findings
+4. **The constraint**: fix only what Verifier flagged — no unrelated changes
+
+#### Status messages for fix loop
+
+- 🔧 **Coder (Fix attempt N/3)** — fixing [brief description of what failed]
+- 🔎 **Verifier (Re-run N/3)** — re-validating after fixes
 
 ## Delegation rules
 

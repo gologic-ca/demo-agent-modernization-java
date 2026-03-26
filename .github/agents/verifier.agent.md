@@ -26,7 +26,9 @@ Run these in order. Stop early if the build fails (tests won't pass on broken co
 ### 1. Build
 Use `#build_java_project` to build the project. Report:
 - ✅ **Build passed** — or
-- ❌ **Build failed** — include the error output
+- ❌ **Build failed** — include the full error output
+
+**⛔ STOP HERE if the build fails.** Do NOT proceed to tests or any further checks. A failed build makes subsequent steps meaningless. Return the Verification Report immediately with Build: ❌ FAIL and all remaining checks marked as ⏭️ SKIPPED.
 
 ### 2. Tests
 Use `#run_tests_for_java` to run the test suite. Report:
@@ -60,13 +62,13 @@ Produce a structured summary the orchestrator can act on:
 ### Build: ✅ PASS | ❌ FAIL
 [details if failed]
 
-### Tests: ✅ PASS (N tests) | ❌ FAIL (N failed / M total)
+### Tests: ✅ PASS (N tests) | ❌ FAIL (N failed / M total) | ⏭️ SKIPPED (build failed)
 [list of failures if any]
 
-### CVEs: ✅ CLEAN | ⚠️ FOUND
+### CVEs: ✅ CLEAN | ⚠️ FOUND | ⏭️ SKIPPED (build failed)
 [list of CVEs if any]
 
-### Regression Review: ✅ CLEAN | ⚠️ FINDINGS
+### Regression Review: ✅ CLEAN | ⚠️ FINDINGS | ⏭️ SKIPPED (build failed)
 [list of findings if any]
 ```
 
