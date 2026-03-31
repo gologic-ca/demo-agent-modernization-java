@@ -46,6 +46,8 @@ For each significant dependency and the runtime:
 2. Fall back to official documentation / package registries if Context7 lacks data
 3. Note support status: Active, approaching EOL, EOL, or LTS maintenance
 
+**For all runtimes and frameworks**: always resolve the current LTS/stable version via Context7 — never rely on training data alone. If Context7 lacks data, fall back to the official release page for that runtime or framework.
+
 ### Step 4: CI/CD Pipeline Assessment
 
 Detect CI/CD configuration files (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI, etc.) and containerization (Dockerfile, docker-compose, Kubernetes manifests).
