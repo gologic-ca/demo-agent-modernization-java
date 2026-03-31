@@ -28,7 +28,7 @@ Read `.java-version` (project root) and run `java -version` to confirm the activ
 - ✅ **JDK matches** — e.g. `Java 21 active, .java-version = 21` — or
 - ❌ **JDK mismatch** — include active version vs expected version
 
-**⛔ STOP HERE if the JDK does not match.** The build result would be meaningless. Return the Verification Report with all remaining checks marked as ⏭️ SKIPPED, and instruct the Orchestrator to apply the **`jenv-java-version`** skill (`.github/skills/jenv-java-version/SKILL.md`) before retrying.
+**⛔ STOP HERE if the JDK does not match.** The build result would be meaningless. Return the Verification Report with all remaining checks marked as ⏭️ SKIPPED, and instruct the Orchestrator to apply the **`jenv-java-version`** skill (`.agent/skills/jenv-java-version/SKILL.md`) before retrying.
 
 ### 1. Build
 Use `#build_java_project` to build the project. Report:

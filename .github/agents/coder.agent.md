@@ -13,7 +13,7 @@ This agent is used exclusively for **modernization** tasks (framework upgrades, 
 
 ## Java Environment Setup
 
-Whenever a task changes the Java version (e.g. `sourceCompatibility`, `targetCompatibility`, `java.toolchain.languageVersion`, or `<java.version>` in pom.xml), apply the **`jenv-java-version`** skill located at `.github/skills/jenv-java-version/SKILL.md` before running any build or test step.
+Whenever a task changes the Java version (e.g. `sourceCompatibility`, `targetCompatibility`, `java.toolchain.languageVersion`, or `<java.version>` in pom.xml), apply the **`jenv-java-version`** skill located at `.agent/skills/jenv-java-version/SKILL.md` before running any build or test step.
 
 ## Mandatory Coding Principles
 
