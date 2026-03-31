@@ -2,7 +2,7 @@
 name: Planner
 description: Creates a modernization plan from the assessment in docs/gologic/MODERNIZATION_ASSESSMENT.md. Does not write code.
 model: claude-sonnet-4.6
-tools: ['execute', 'read', 'search', 'edit', 'context7/*', 'web']
+tools: ['execute', 'read', 'search', 'edit', 'context7/*', 'web', 'github-issues/*']
 ---
 
 <!--
@@ -47,6 +47,7 @@ Write the plan to `docs/gologic/MODERNIZATION_PLAN.md` with these sections:
 - Note uncertainties — don't hide them
 - Match existing codebase patterns and conventions
 - Your task is NOT complete until `docs/gologic/MODERNIZATION_PLAN.md` has been written
+- **Create a GitHub issue per task** (title, files affected, `modernization` label). Add to the GitHub project if one exists. Record each issue URL in `docs/gologic/MODERNIZATION_PLAN.md` next to its task.
 
 ## Orchestrator Integration
 

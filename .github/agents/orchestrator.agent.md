@@ -71,7 +71,7 @@ When delegating parallel tasks, **always assign explicit file scopes** to each a
 
 ### Step 5: Execute phases
 
-For each phase, send the corresponding tasks from `docs/gologic/MODERNIZATION_PLAN.md` to Coder agents:
+For each phase, send the corresponding tasks from `docs/gologic/MODERNIZATION_PLAN.md` to Coder agents. **Include the GitHub issue URL** recorded in the plan for each task.
 1. Launch all tasks in the phase (parallel when possible)
 2. Wait for **all** tasks to complete before starting the next phase
 3. Report progress after each phase
