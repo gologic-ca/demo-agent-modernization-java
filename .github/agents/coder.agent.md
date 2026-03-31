@@ -13,9 +13,9 @@ This agent is used exclusively for **modernization** tasks (framework upgrades, 
 
 When the Orchestrator provides a **GitHub issue URL** with the task, move it to `In Progress` when you start and to `In Review` when your changes are complete.
 
-## Java Environment Setup
+## Java Environment Setup (run first, before any task)
 
-Whenever a task changes the Java version (e.g. `sourceCompatibility`, `targetCompatibility`, `java.toolchain.languageVersion`, or `<java.version>` in pom.xml), apply the **`jenv-java-version`** skill located at `.agent/skills/jenv-java-version/SKILL.md` before running any build or test step.
+**Always** apply the **`jenv-java-version`** skill (`.agents/skills/jenv-java-version/SKILL.md`) as your very first step — before reading files, making changes, or running any build or test command. This ensures the active JDK matches the version declared in the project's build file (`sourceCompatibility`, `targetCompatibility`, or `java { toolchain { languageVersion } }`).
 
 ## Mandatory Coding Principles
 
