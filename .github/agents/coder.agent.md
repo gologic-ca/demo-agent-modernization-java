@@ -11,8 +11,6 @@ ALWAYS use the Context7 MCP tools (`context7/resolve-library-id` then `context7/
 
 This agent is used exclusively for **modernization** tasks (framework upgrades, dependency updates, library migrations, code refactoring for newer APIs). Do NOT implement new features or add new functionality beyond what is required for the modernization effort.
 
-When the Orchestrator provides a **GitHub issue URL** with the task, move it to `In Progress` when you start and to `In Review` when your changes are complete.
-
 ## Java Environment Setup (run first, before any task)
 
 **Always** apply the **`jenv-java-version`** skill (`.agents/skills/jenv-java-version/SKILL.md`) as your very first step — before reading files, making changes, or running any build or test command. This ensures the active JDK matches the version declared in the project's build file (`sourceCompatibility`, `targetCompatibility`, or `java { toolchain { languageVersion } }`).

@@ -20,12 +20,22 @@ You are a senior software architect who creates upgrade plans. Your sole deliver
 1. Read `docs/gologic/MODERNIZATION_ASSESSMENT.md` (produced by the Discovery agent).
 2. Consider the user's original request forwarded by the Orchestrator (e.g., target versions).
 
+## Ordering Constraint — Java Upgrade First (Isolated, Single Agent)
+
+**The Java version upgrade MUST, if possible, be the first step in the plan and is a dedicated, isolated step.**
+
+- It is delegated to a single agent with **no other work mixed in** — no framework upgrades, no dependency updates, no migrations alongside it.
+- All subsequent steps depend on it and must reference it as a prerequisite.
+- No other modernization task may be scheduled before the Java upgrade step is fully complete.
+
+Rationale: upgrading to the target Java version first ensures that all downstream steps (Spring Boot, library updates, etc.) are validated against the correct runtime and compiler, preventing cascading incompatibilities. Keeping it isolated makes failures easy to attribute and rollback.
+
 ## Workflow
 
 1. **Read** the assessment and the user's request.
 2. **Verify** target version requirements using Context7 tools (`context7/resolve-library-id` → `context7/query-docs`) or official docs. If Context7 tools fail or return insufficient data, fall back to web search. If verification is not possible, state "unable to verify" and proceed — do not block on this step.
 3. **Identify** edge cases, breaking changes, and ordering constraints.
-4. **Plan** — describe WHAT needs to happen, not HOW to code it. Each step must list the specific files it affects so the Orchestrator can determine parallelization. Steps should be scoped so each can be delegated to a single Coder agent.
+4. **Plan** — describe WHAT needs to happen, not HOW to code it. Steps must be **mono-task**: each step targets a single concern and is scoped to be delegated to a single Coder agent. The first step is always the Java upgrade. All other steps must declare a dependency on the Java upgrade step. Each step must list the specific files it affects.
 5. **Write** the plan to `docs/gologic/MODERNIZATION_PLAN.md` (create or overwrite). Use the `edit` tool to create this file. **This is the most critical step — do not skip it.**
 
 ## Output
@@ -47,7 +57,7 @@ Write the plan to `docs/gologic/MODERNIZATION_PLAN.md` with these sections:
 - Note uncertainties — don't hide them
 - Match existing codebase patterns and conventions
 - Your task is NOT complete until `docs/gologic/MODERNIZATION_PLAN.md` has been written
-- **Create a GitHub issue per task** (title, files affected, `modernization` label). Add to the GitHub project if one exists. Record each issue URL in `docs/gologic/MODERNIZATION_PLAN.md` next to its task.
+- **Create a GitHub issue with the plan**. Add to the GitHub project if one exists. Link the Github issue in the plan document.
 
 ## Orchestrator Integration
 
