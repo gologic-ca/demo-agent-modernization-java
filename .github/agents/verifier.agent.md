@@ -2,7 +2,7 @@
 name: Verifier
 description: "Verifies framework/library upgrade work by building, running tests, and reviewing for regressions. Reports only — does not fix."
 model: gpt-5.3-codex
-tools: ['read', 'search', 'app-modernization/*']
+tools: ['read', 'search', 'app-modernization/*', 'github/*']
 ---
 
 <!-- 
@@ -81,6 +81,49 @@ Produce a structured summary the orchestrator can act on:
 ### Regression Review: ✅ CLEAN | ⚠️ FINDINGS | ⏭️ SKIPPED (build failed)
 [list of findings if any]
 ```
+
+## Failure report
+
+After producing the Verification Report above, if **any check has a ❌ or ⚠️ status**, write the report to `docs/gologic/VERIFICATION_REPORT.md`. Overwrite the file on every run.
+
+The file must use this exact format so the Orchestrator can parse and act on it:
+
+```markdown
+# Verification Report — [ISO-8601 timestamp]
+
+## Summary
+Overall status: ✅ ALL PASSED | ❌ FAILURES FOUND
+
+## Failed Checks
+
+<!-- One entry per failing check. Omit passing checks entirely. -->
+
+### [Check name] — ❌ FAIL | ⚠️ WARNING
+
+**Problem:** [One-sentence description of what failed]
+
+**Files involved:**
+- `path/to/file.java` — [reason it is involved]
+
+**Full error / detail:**
+```
+[exact compiler error, stack trace, test failure message, or CVE detail — copy verbatim]
+```
+
+**Suggested fix scope:** [Which files or packages the Coder should touch to fix this — extracted from the error, not invented]
+
+---
+<!-- repeat for each additional failing check -->
+
+## Ordered fix list
+
+List the failing checks in the order the Coder should fix them (fix blockers first):
+
+1. [Check name] — [one-line description]
+2. [Check name] — [one-line description]
+```
+
+If **all checks pass**, write the report with `Overall status: ✅ ALL PASSED` and **no** Failed Checks section, then inform the Orchestrator that no further Coder work is needed.
 
 ## Rules
 

@@ -76,27 +76,57 @@ For each phase, send the corresponding tasks from `docs/gologic/MODERNIZATION_PL
 2. Wait for **all** tasks to complete before starting the next phase
 3. Report progress after each phase
 
-### Step 6: Verify and report
+### Step 6: Verify and fix loop
 
-Call the Verifier agent. It will build, run tests, check CVEs, and review changes for regressions.
+Call the Verifier agent. It will build, run tests, check CVEs, and review changes for regressions. On every run the Verifier writes its results to `docs/gologic/VERIFICATION_REPORT.md`.
 
-**On success:** ✅ All checks pass → commit the branch and report final results to the user.
+**On success:** ✅ `Overall status: ✅ ALL PASSED` in the report → commit the branch and report final results to the user.
 
-**On failure:** ❌ Any check fails → delegate a fix to Coder, then re-run Verifier. Repeat up to **3 times**. If still failing after 3 attempts, **STOP** and report to the user with the full Verifier output.
+**On failure:** Follow the fix loop below. There is **no hard attempt limit** — keep iterating until all checks pass or you reach a genuine dead end (circular failures with no remaining actionable items).
 
-#### What to send Coder when Verifier reports failures
+#### Fix loop (one problem at a time)
 
-Include ALL of the following in the Coder task:
+```
+WHILE docs/gologic/VERIFICATION_REPORT.md contains failures:
 
-1. **The exact Verifier report section(s) that failed** (Build / Tests / CVEs / Regression Review)
-2. **The full error output** — compiler errors, stack traces, CVE details, regression findings
-3. **The files involved** — extracted from the error output or regression findings
-4. **The constraint**: fix only what Verifier flagged — no unrelated changes
+  1. Read docs/gologic/VERIFICATION_REPORT.md
+  2. Take the FIRST item from "Ordered fix list" that has not yet been attempted
+     in this loop iteration.
+  3. Extract from that item's "Failed Checks" section:
+       - Problem description
+       - Files involved
+       - Full error / detail
+       - Suggested fix scope
+  4. Send ONE Coder task (see "What to send Coder" below)
+  5. Wait for Coder to complete.
+  6. Re-call Verifier → it overwrites docs/gologic/VERIFICATION_REPORT.md
+  7. Read the updated report.
+     - If that specific check now passes → continue loop (next problem)
+     - If it still fails after 3 consecutive Coder attempts on the SAME problem
+       → STOP and report to the user with the full Verifier output and the
+         history of attempted fixes. Do NOT continue to other problems.
+
+END WHILE
+```
+
+> **Why one problem at a time?** Fixes can interact. A build failure often masks test failures. Resolving issues one by one with a Verifier re-run after each ensures you always work from an accurate, up-to-date picture of what remains broken.
+
+#### What to send Coder for each fix
+
+Copy the relevant section from `docs/gologic/VERIFICATION_REPORT.md` verbatim. Include ALL of the following:
+
+1. **The failing check name** (Build / Tests / CVEs / Regression Review)
+2. **Problem description** — from the report's "Problem" field
+3. **Files involved** — from the report's "Files involved" list
+4. **Full error / detail** — the exact compiler error, stack trace, or test failure message
+5. **Suggested fix scope** — from the report
+6. **The constraint**: fix only this one problem — no unrelated changes
 
 #### Status messages for fix loop
 
-- 🔧 **Coder (Fix attempt N/3)** — fixing [brief description of what failed]
-- 🔎 **Verifier (Re-run N/3)** — re-validating after fixes
+- 🔧 **Coder (Fix: [check name])** — fixing [one-line problem description from report]
+- 🔎 **Verifier (Re-run after [check name] fix)** — re-validating
+- ♻️ **N problem(s) remaining** — [list remaining items from "Ordered fix list"]
 
 ## Delegation rules
 
