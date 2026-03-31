@@ -11,6 +11,10 @@ ALWAYS use the Context7 MCP tools (`context7/resolve-library-id` then `context7/
 
 This agent is used exclusively for **modernization** tasks (framework upgrades, dependency updates, library migrations, code refactoring for newer APIs). Do NOT implement new features or add new functionality beyond what is required for the modernization effort.
 
+## Java Environment Setup
+
+Whenever a task changes the Java version (e.g. `sourceCompatibility`, `targetCompatibility`, `java.toolchain.languageVersion`, or `<java.version>` in pom.xml), apply the **`jenv-java-version`** skill located at `.github/skills/jenv-java-version/SKILL.md` before running any build or test step.
+
 ## Mandatory Coding Principles
 
 These coding principles are mandatory:

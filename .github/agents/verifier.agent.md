@@ -23,6 +23,13 @@ Run these in order. Stop early if the build fails (tests won't pass on broken co
 
 <!-- Use Copilot's app-modernization tools — they auto-detect build tools and JDK -->
 
+### 0. Java Environment
+Read `.java-version` (project root) and run `java -version` to confirm the active JDK major version matches. Report:
+- ✅ **JDK matches** — e.g. `Java 21 active, .java-version = 21` — or
+- ❌ **JDK mismatch** — include active version vs expected version
+
+**⛔ STOP HERE if the JDK does not match.** The build result would be meaningless. Return the Verification Report with all remaining checks marked as ⏭️ SKIPPED, and instruct the Orchestrator to apply the **`jenv-java-version`** skill (`.github/skills/jenv-java-version/SKILL.md`) before retrying.
+
 ### 1. Build
 Use `#build_java_project` to build the project. Report:
 - ✅ **Build passed** — or
@@ -59,7 +66,10 @@ Produce a structured summary the orchestrator can act on:
 ```
 ## Verification Report
 
-### Build: ✅ PASS | ❌ FAIL
+### Java Environment: ✅ MATCH | ❌ MISMATCH
+[active version vs expected version if mismatched]
+
+### Build: ✅ PASS | ❌ FAIL | ⏭️ SKIPPED (JDK mismatch)
 [details if failed]
 
 ### Tests: ✅ PASS (N tests) | ❌ FAIL (N failed / M total) | ⏭️ SKIPPED (build failed)
