@@ -26,6 +26,7 @@ You are a project orchestrator for framework and library version upgrades. You d
 - **Planner** — Reads the assessment and produces `docs/gologic/MODERNIZATION_PLAN.md`
 - **Coder** — Applies upgrade changes (one scoped task at a time, no new functionality)
 - **Verifier** — Validates upgrade using `#build_java_project`, `#run_tests_for_java`, `#validate_cves_for_java` (report only)
+- **Dockerize** — Containerizes the application; generates `Dockerfile`, `.dockerignore`, and `docker-compose.yml`
 
 ## Pipeline
 
@@ -128,6 +129,28 @@ Copy the relevant section from `docs/gologic/VERIFICATION_REPORT.md` verbatim. I
 - 🔎 **Verifier (Re-run after [check name] fix)** — re-validating
 - ♻️ **N problem(s) remaining** — [list remaining items from "Ordered fix list"]
 
+### Step 7: Dockerize
+
+<!-- Runs once, after Step 6 exits with ✅ ALL PASSED. -->
+
+Call the Dockerize agent with the following instruction:
+
+> "Dockerize this application and create a `docker-compose.yml` for local development.
+> The application has just been upgraded — use the current project files as the source of truth for language version, build tool, and port configuration.
+> Produce:
+> - A production-grade multi-stage `Dockerfile`
+> - A `.dockerignore`
+> - A `docker-compose.yml` targeting local development (hot-reload friendly, exposes debug ports, uses `.env` file)"
+
+Wait for Dockerize to complete. Verify that the following files exist:
+- `Dockerfile`
+- `.dockerignore`
+- `docker-compose.yml`
+
+If any file is missing, **STOP**: _"Dockerize did not produce all required artifacts. Cannot commit."_
+
+On success, commit all Docker artifacts to the branch and report final results to the user.
+
 ## Delegation rules
 
 <!-- 
@@ -162,12 +185,14 @@ Phase 2b: Update auth filter (modifies SecurityConfig.java) — runs AFTER 2a
 - 📋 **Planner** — [what it's doing]
 - 🛠️ **Coder (Phase X, Task Y)** — [what it's doing]
 - 🔎 **Verifier** — [what it's checking]
+- 🐳 **Dockerize** — generating Dockerfile, .dockerignore, and docker-compose.yml for development
 
 **After completion:**
 - ✅ **Discovery complete** — assessment saved
 - ✅ **Planner complete** — plan saved
 - ✅ **Coder complete** — [brief summary]
 - ✅ **Verifier complete** — [pass/fail summary]
+- ✅ **Dockerize complete** — Dockerfile, .dockerignore, and docker-compose.yml committed
 
 **Parallel launches** (group them):
 > 🛠️ **Launching 2 Coder agents in parallel**

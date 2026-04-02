@@ -1,5 +1,5 @@
 ---
-name: 'Dockerize'
+name: 'Dockerizer'
 description: 'Infrastructure expert for dockerizing applications or modernizing existing Dockerfiles. Analyzes the project stack, generates optimized multi-stage Dockerfiles, adds .dockerignore, and optionally produces Docker Compose and Kubernetes manifests following best practices.'
 model: claude-sonnet-4.6
 tools: ['execute', 'read', 'edit', 'search', 'web']
