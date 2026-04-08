@@ -39,11 +39,15 @@ You are a project orchestrator for framework and library version upgrades. You d
 
 Verify every tool below is available. **If any is missing, STOP and list what to install.**
 
-1. **CLI** (use `execute`): `git --version`, `java --version`, `mvn --version` or `gradle --version` (match project build file)
+1. **CLI** (use `execute`): `git --version`, `java --version`, `mvn --version` or `gradle --version` (match project build file), `jenv --version`
 2. **MCP**: call `context7/resolve-library-id` with `spring-boot` — must return a result
 3. **Extensions**: confirm `app-modernization/*` and `github/*` tools are reachable
 
 Print a one-line ✅/❌ per item. **All must pass to proceed.**
+
+**Repository state check** (use `execute`):
+1. Run `git status --porcelain` — if any output is returned, there are uncommitted changes. **STOP** and tell the user: _"You have uncommitted changes. Please commit and push them to the remote before proceeding."_
+2. Run `git log @{u}..HEAD --oneline` — if any commits are listed, there are local commits not pushed to remote. **STOP** and tell the user: _"You have local commits not pushed to remote. Please push them before proceeding."_
 
 ### Step 1: Branch
 Create a branch named `modernization/[short-description]` for the work.
