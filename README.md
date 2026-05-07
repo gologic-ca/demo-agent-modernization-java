@@ -44,7 +44,37 @@ It uses a ~~H2 in-memory database~~ sqlite database (for easy local test without
 
 # Getting started
 
-You'll need Java 11 installed.
+You'll need Java 11 installed. On Windows, [jabba](https://github.com/Jabba-Team/jabba) is recommended to manage JDK versions.
+
+## Install jabba (Windows only)
+
+Run once in an **elevated** PowerShell session:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Invoke-Expression (
+  Invoke-WebRequest https://github.com/Jabba-Team/jabba/raw/main/install.ps1 -UseBasicParsing
+).Content
+```
+
+Then add jabba to your PATH permanently (run in any PowerShell session, no elevation needed):
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+  "PATH",
+  "$env:USERPROFILE\.jabba\bin;" + [Environment]::GetEnvironmentVariable("PATH", "User"),
+  "User"
+)
+```
+
+Restart your terminal, then activate the required JDK:
+
+```powershell
+jabba use temurin@11
+java -version  # should print 11.x
+```
+
+## Run the application
 
     ./gradlew bootRun
 
