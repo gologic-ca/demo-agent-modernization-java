@@ -111,8 +111,8 @@ If `jabba` is not found, install it in an **elevated** PowerShell session:
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Invoke-Expression (
-  [System.Net.WebClient]::new().DownloadString('https://github.com/shyiko/jabba/raw/master/install.ps1')
-)
+  Invoke-WebRequest https://github.com/Jabba-Team/jabba/raw/main/install.ps1 -UseBasicParsing
+).Content
 ```
 
 Then restart the PowerShell session so the `jabba` shim is on `PATH`.
