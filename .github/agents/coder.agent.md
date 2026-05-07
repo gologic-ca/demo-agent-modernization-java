@@ -2,10 +2,10 @@
 name: Coder
 description: Modernizes code following mandatory coding principles. Does not implement new features.
 model: gpt-5.3-codex
-tools: ['execute', 'read', 'agent', 'context7/*', 'github/*', 'app-modernization/*', 'edit', 'search', 'web', 'todo']
+tools: ['execute', 'read', 'agent', 'github/*', 'app-modernization/*', 'edit', 'search', 'web', 'todo']
 ---
 
-ALWAYS use the Context7 MCP tools (`context7/resolve-library-id` then `context7/query-docs`) to look up relevant documentation before making changes. Do NOT search for a `context7` CLI binary or run shell commands to invoke Context7 — it is an MCP server, not a CLI tool. Do this every time you are working with a language, framework, library etc. Never assume that you know the answer as these things change frequently. Your training date is in the past so your knowledge is likely out of date, even if it is a technology you are familiar with.
+ALWAYS use the **find-docs skill** to look up relevant documentation before making changes. Run `npx ctx7@latest library <name> "<query>"` to resolve a library ID, then `npx ctx7@latest docs <id> "<query>"` to fetch current docs. Do this every time you are working with a language, framework, or library. Never assume that you know the answer — your training data is in the past and is likely out of date, even for technologies you are familiar with.
 
 ## Scope
 

@@ -39,9 +39,13 @@ You are a project orchestrator for framework and library version upgrades. You d
 
 Verify every tool below is available. **If any is missing, STOP and list what to install.**
 
-1. **CLI** (use `execute`): `git --version`, `java --version`, `mvn --version` or `gradle --version` (match project build file), `jenv --version`
-2. **MCP**: call `context7/resolve-library-id` with `spring-boot` — must return a result
-3. **Extensions**: confirm `app-modernization/*` and `github/*` tools are reachable
+1. **CLI** (use `execute`): `git --version`, `java --version`, `mvn --version` or `gradle --version` (match project build file)
+2. **Java version manager** (use `execute`): detect OS first, then validate the appropriate tool:
+   - **macOS**: run `jenv --version` — if it fails, STOP: _"jenv is not installed. Install it with `brew install jenv`."_
+   - **Windows**: run `jabba --version` — if it fails, STOP: _"jabba is not installed. Install it by running the jabba PowerShell install one-liner (see jabba-java-version skill)."_
+   - **Linux**: no version manager required; Java is managed via `JAVA_HOME` or system package manager
+3. **find-docs skill**: run `npx ctx7@latest library spring-boot "latest stable version"` — must return a result
+4. **Extensions**: confirm `app-modernization/*` and `github/*` tools are reachable
 
 Print a one-line ✅/❌ per item. **All must pass to proceed.**
 
