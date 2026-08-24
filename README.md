@@ -56,3 +56,13 @@ The repository contains a lot of test cases to cover both api test and repositor
 Use spotless for code format.
 
     ./gradlew spotlessJavaApply
+
+## GitHub Copilot Agent migration
+
+* Install github copilot cli
+    * Windows `winget install --id GitHub.cli`
+    * NPM `npm install -g @github/copilot`
+* Execute `copilot --allow-all`
+* Run `/agents`
+* Select `Orchestrator`
+* Tap `Migrate`
