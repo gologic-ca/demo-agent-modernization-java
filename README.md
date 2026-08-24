@@ -1,10 +1,14 @@
 # Demo Agents Modernization pour Java
 
-## Getting started
+## Requirements
 
-You'll need Java 11 installed. On Windows, [jabba](https://github.com/Jabba-Team/jabba) is recommended to manage JDK versions.
+### JAVA 
 
-### Install jabba (Windows only)
+* Java 11 installed.
+* Java 21 installed.
+
+### JABBA - Java Version Manager
+On Windows, [jabba](https://github.com/Jabba-Team/jabba) is recommended to manage JDK versions.
 
 Run once in an **elevated** PowerShell session:
 
@@ -32,7 +36,25 @@ jabba use temurin@11
 java -version  # should print 11.x
 ```
 
-### Run the application
+### GitHub & GitHub Copilot CLI
+
+* Install github cli
+    * Windows `winget install --id GitHub.cli`
+    * NPM `...`
+
+* Install github copilot cli
+    * Windows `winget install --id GitHub.cli`
+    * NPM `npm install -g @github/copilot`
+
+## Execute GitHub Copilot Agent migration
+
+* Execute `copilot --allow-all`
+* Run `/agents`
+* Select `Orchestrator`
+* Tap `Migrate`
+* It takes 45min to migrate all the application to stable versions and dockerize it
+
+## Run the application
 
     ./gradlew bootRun
 
@@ -43,26 +65,4 @@ Alternatively, you can run
 
 ## Try it out with a RealWorld frontend
 
-The entry point address of the backend API is at http://localhost:8080, **not** http://localhost:8080/api as some of the frontend documentation suggests.
-
-## Run test
-
-The repository contains a lot of test cases to cover both api test and repository test.
-
-    ./gradlew test
-
-## Code format
-
-Use spotless for code format.
-
-    ./gradlew spotlessJavaApply
-
-## GitHub Copilot Agent migration
-
-* Install github copilot cli
-    * Windows `winget install --id GitHub.cli`
-    * NPM `npm install -g @github/copilot`
-* Execute `copilot --allow-all`
-* Run `/agents`
-* Select `Orchestrator`
-* Tap `Migrate`
+The entry point address of the backend API is at http://localhost:8080/articles.
