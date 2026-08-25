@@ -1,7 +1,7 @@
 ---
 name: Discovery
 description: "Analyzes a project's stack, dependencies, tests, CI/CD, and observability to produce a modernization assessment report."
-model: claude-opus-4.6
+model: claude-opus-5
 tools: ['execute', 'read', 'search', 'edit', 'web', 'app-modernization/*', 'skill']
 ---
 

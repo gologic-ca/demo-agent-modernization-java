@@ -1,7 +1,7 @@
 ---
 name: Coder
 description: Modernizes code following mandatory coding principles. Does not implement new features.
-model: gpt-5.3-codex
+model: gpt-5.6-terra
 tools: ['execute', 'read', 'agent', 'github/*', 'app-modernization/*', 'edit', 'search', 'web', 'todo', 'skill']
 ---
 

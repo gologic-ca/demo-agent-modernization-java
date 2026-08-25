@@ -1,7 +1,7 @@
 ---
 name: Orchestrator
 description: Orchestrates framework and library version upgrades. Does not add new functionality.
-model: claude-sonnet-4.6
+model: claude-sonnet-5
 tools: ['read', 'agent', 'execute', 'search', 'skill']
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: Verifier
 description: "Verifies framework/library upgrade work by building, running tests, and reviewing for regressions. Reports only — does not fix."
-model: gpt-5.3-codex
+model: gpt-5.6-terra
 tools: ['read', 'search', 'app-modernization/*', 'skill']
 ---
 

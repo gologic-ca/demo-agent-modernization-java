@@ -1,7 +1,7 @@
 ---
 name: Planner
 description: Creates a modernization plan from the assessment in docs/gologic/MODERNIZATION_ASSESSMENT.md. Does not write code.
-model: claude-sonnet-4.6
+model: claude-sonnet-5
 tools: ['execute', 'read', 'search', 'edit', 'web', 'skill']
 ---
 
