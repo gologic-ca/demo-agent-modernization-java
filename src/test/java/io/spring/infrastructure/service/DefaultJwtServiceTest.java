@@ -13,7 +13,10 @@ public class DefaultJwtServiceTest {
 
   @BeforeEach
   public void setUp() {
-    jwtService = new DefaultJwtService("123123123123123123123123123123123123123123123123123123123123", 3600);
+    jwtService =
+        new DefaultJwtService(
+            "test-secret-key-for-jjwt-hs512-unit-tests-only-not-for-production-use-1234567890",
+            3600);
   }
 
   @Test
