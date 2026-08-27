@@ -121,13 +121,9 @@ EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0" \
     SPRING_PROFILES_ACTIVE=prod
 
-# NOTE: WebSecurityConfig currently applies `.anyRequest().authenticated()`
-# to everything not explicitly permitted, which includes /actuator/health.
-# A 401 response therefore still proves the servlet container and Spring
-# context are up; treat 200 and 401 as healthy, anything else (000, 5xx) as
-# down. Recommended follow-up: permitAll() on /actuator/health in
-# WebSecurityConfig so orchestrators can probe it without this workaround.
+# NOTE: /actuator/** is explicitly permitAll()'d in WebSecurityConfig, so
+# health checks return a clean 200 without requiring authentication.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/actuator/health | grep -qE "^(200|401)$" || exit 1
+    CMD curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/actuator/health | grep -q "^200$" || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

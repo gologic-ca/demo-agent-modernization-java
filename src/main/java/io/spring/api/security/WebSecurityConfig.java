@@ -58,6 +58,8 @@ public class WebSecurityConfig {
                 authorizeHttpRequests
                     .requestMatchers(HttpMethod.OPTIONS)
                     .permitAll()
+                    .requestMatchers("/actuator/**")
+                    .permitAll()
                     .requestMatchers("/graphiql")
                     .permitAll()
                     .requestMatchers("/graphql")
