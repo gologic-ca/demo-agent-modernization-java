@@ -1,0 +1,34 @@
+# Container image. Set repository, tag, and digest to the verified image.
+image:
+  repository: ""
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+# Keep one replica because the application uses one SQLite database file.
+replicaCount: 1
+
+service:
+  port: 8080
+
+# Persistent SQLite data location inside the container.
+persistence:
+  size: 1Gi
+  storageClass: ""
+
+# Non-secret application settings.
+application:
+  defaultImageUrl: "https://static.productionready.io/images/smiley-cyrus.jpg"
+  jwtSessionTime: "86400"
+
+# Existing Workload Identity client ID; no credential is stored here.
+workloadIdentity:
+  clientId: ""
+
+# Existing Key Vault and the object to synchronize through CSI.
+keyVault:
+  tenantId: ""
+  name: ""
+  objectName: ""
+  secretName: ""
+  secretKey: "JWT_SECRET"

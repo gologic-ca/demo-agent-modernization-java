@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["image", "workloadIdentity", "keyVault"],
+  "properties": {
+    "replicaCount": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "image": {
+      "type": "object",
+      "required": ["repository", "tag", "digest"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "minLength": 1, "not": { "const": "latest" } },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "pullPolicy": { "type": "string", "enum": ["IfNotPresent"] }
+      }
+    },
+    "workloadIdentity": {
+      "type": "object",
+      "required": ["clientId"],
+      "properties": { "clientId": { "type": "string", "minLength": 1 } }
+    },
+    "keyVault": {
+      "type": "object",
+      "required": ["tenantId", "name", "objectName", "secretName", "secretKey"],
+      "properties": {
+        "tenantId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "objectName": { "type": "string", "minLength": 1 },
+        "secretName": { "type": "string", "minLength": 1 },
+        "secretKey": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

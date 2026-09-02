@@ -1,0 +1,24 @@
+replicaCount: 1
+
+image:
+  repository: "REPLACE_WITH_ACR_LOGIN_SERVER/demo-agent-modernization-java"
+  tag: "REPLACE_WITH_GIT_SHA"
+  digest: "REPLACE_WITH_SHA256_DIGEST"
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8080
+
+persistence:
+  size: 1Gi
+  storageClass: ""
+
+workloadIdentity:
+  clientId: "REPLACE_WITH_WORKLOAD_IDENTITY_CLIENT_ID"
+
+keyVault:
+  tenantId: "REPLACE_WITH_AZURE_TENANT_ID"
+  name: "REPLACE_WITH_KEY_VAULT_NAME"
+  objectName: "REPLACE_WITH_JWT_SECRET_NAME"
+  secretName: "demo-agent-modernization-java-jwt"
+  secretKey: "JWT_SECRET"
