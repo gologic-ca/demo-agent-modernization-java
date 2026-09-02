@@ -41,9 +41,14 @@ information. Do not guess names from the release name and do not re-run the Depl
 
 ## Safe cluster access
 
-Before validation, reject an empty, `default`, or Kubernetes system namespace. Retrieve credentials
-for `AKS_CLUSTER_NAME` into a new isolated temporary kubeconfig; never read, overwrite, or change the
-user's default kubeconfig or context. Confirm the cluster is reachable, then use this kubeconfig and
+Before validation, reject an empty, `default`, or Kubernetes system namespace. Confirm `az`,
+`kubectl`, and `kubelogin` are available. Retrieve credentials for `AKS_CLUSTER_NAME` into a new
+isolated temporary kubeconfig; never read, overwrite, or change the user's default kubeconfig or
+context. Immediately convert that exact file with
+`kubelogin convert-kubeconfig --login azurecli --kubeconfig <temporary-kubeconfig>` so validation
+reuses the user's existing Azure CLI session instead of starting a `devicecode` or other interactive
+login. If credential retrieval or conversion fails, remove the temporary kubeconfig and return
+`BLOCKED`. Confirm the cluster is reachable, then use this kubeconfig and
 `--namespace $K8S_NAMESPACE` for every namespaced command.
 
 If the cluster is unreachable or access is denied, return `BLOCKED` and stop because the remaining

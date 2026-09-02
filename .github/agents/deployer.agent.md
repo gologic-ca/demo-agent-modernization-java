@@ -49,9 +49,9 @@ Perform the checks in this order:
 2. **Namespace safety** — confirm `K8S_NAMESPACE` is a dedicated non-system namespace. Reject
    `default`, `kube-system`, `kube-public`, `kube-node-lease`, and an empty value.
 3. **Local tools and shell** — run `az version`, `docker --version`, `docker info`,
-   `kubectl version --client`, and `helm version`. `docker info` must succeed so the Deployer knows
-   the Docker daemon is running, not merely that the Docker CLI is installed. Detect the shell used
-   by the execution tool and record exactly one supported family:
+   `kubectl version --client`, `kubelogin --version`, and `helm version`. `docker info` must succeed
+   so the Deployer knows the Docker daemon is running, not merely that the Docker CLI is installed.
+   Detect the shell used by the execution tool and record exactly one supported family:
    - `POSIX` for `zsh`, `bash`, or `sh` on macOS/Linux.
    - `POWERSHELL` for Windows PowerShell or `pwsh`.
    - Any other or ambiguous shell is unsupported and blocks the workflow.
@@ -103,7 +103,11 @@ namespace isolation, or attempt a workaround.
 Run this phase only after every prerequisite check passes.
 
 1. Retrieve credentials for the existing AKS cluster into an isolated temporary kubeconfig. Do not
-   overwrite or change the user's default Kubernetes context.
+   overwrite or change the user's default Kubernetes context. Immediately convert that exact file
+   with `kubelogin convert-kubeconfig --login azurecli --kubeconfig <temporary-kubeconfig>` so all
+   Kubernetes commands reuse the already validated Azure CLI session. Do not use `devicecode` or
+   another interactive login mode. If credential retrieval or conversion fails, remove the
+   temporary kubeconfig and stop.
 2. Use that kubeconfig to list ServiceAccounts explicitly with `--namespace $K8S_NAMESPACE`. A
    successful response confirms both API reachability and access to the pre-provisioned namespace
    without reading cluster-scoped Namespace objects or resources in another namespace. Keep using
