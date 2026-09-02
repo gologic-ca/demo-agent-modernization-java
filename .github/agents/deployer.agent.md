@@ -214,8 +214,9 @@ Publish only the exact local image produced and inspected in Phase 3.
      `identityProfile.kubeletidentity.objectId`. Treat a missing identity as a failed check.
    - Read the exact ACR resource ID with `az acr show`.
    - Run `az role assignment list --assignee-object-id <kubelet-object-id> --scope
-     <acr-resource-id> --include-inherited --all` and require an assignment whose role definition
-     name is exactly `AcrPull`. Treat an inaccessible or missing role assignment as a failed check.
+     <acr-resource-id> --include-inherited --fill-principal-name false` and require an assignment
+     whose role definition name is exactly `AcrPull`. Do not combine `--scope` with `--all`. Treat
+     an inaccessible or missing role assignment as a failed check.
    Never run `az aks check-acr`: that command creates a temporary Pod in `default`, which conflicts
    with the demo's namespace isolation. The Validator will confirm the actual image pull through the
    deployed application Pod.
