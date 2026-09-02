@@ -168,6 +168,10 @@ Build the image only after namespace access validation and discovery succeed.
      configured node pool.
    - Resolve each exact VM size with `az vm list-skus` for that location and read its
      `CpuArchitectureType` capability. Match exact SKU names; do not accept a partial size match.
+   - Azure may omit `CpuArchitectureType` even for a known SKU. In that specific case, apply only
+     this Microsoft-documented fallback for the current demo cluster:
+     `Standard_D2ps_v6` belongs to the Azure Cobalt 100 Dpsv6 series and is `Arm64`. Normalize it to
+     Docker/Kubernetes `arm64`. Do not generalize this fallback to other SKU names.
    - Normalize Azure `x64` to Docker/Kubernetes `amd64` and Azure `Arm64` to `arm64`.
    - Continue only when every node pool resolves successfully and all pools use one supported
      architecture. If a SKU cannot be resolved or architectures are mixed, stop and report that a
