@@ -115,10 +115,14 @@ Run this phase only after every prerequisite check passes.
 3. Confirm the current identity can create each resource type required by this workflow in
    `K8S_NAMESPACE`: `deployments.apps`, `services`, `serviceaccounts`, `configmaps`,
    `persistentvolumeclaims`, `secrets`, and
-   `secretproviderclasses.secrets-store.csi.x-k8s.io`. Use namespaced `kubectl auth can-i` checks
-   only; every result must be `yes`.
+   `secretproviderclasses.secrets-store.csi.x-k8s.io`. Use namespaced
+   `kubectl auth can-i --quiet` checks only; every command must exit successfully. Determine the
+   result from the exit status only and never compare the command's output text.
 4. Confirm the same identity cannot create a Deployment in `default` and cannot create Namespace
-   objects. Both `kubectl auth can-i` checks must return `no`; otherwise stop because namespace
+   objects. Run both checks with `kubectl auth can-i --quiet` inside shell conditions and require a
+   non-zero exit status for each denial. Do not run an expected-denial command bare in a shell using
+   exit-on-error. Never compare its output with the literal string `no`, because Azure RBAC may
+   append an explanatory message. If either command exits successfully, stop because namespace
    isolation is not enforced.
 
 Namespace rules:
@@ -138,7 +142,8 @@ Namespace rules:
   scaffold the chart.
 
 Report the AKS cluster name and exactly one namespace result (`ACCESSIBLE` or `FAILED`). Never
-continue unless the result is `ACCESSIBLE` and both negative isolation checks return `no`.
+continue unless the result is `ACCESSIBLE` and both negative isolation checks confirm denial by
+their exit status.
 
 ### Phase 2 — Discover
 
