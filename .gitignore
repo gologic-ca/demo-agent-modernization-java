@@ -6,6 +6,7 @@
 
 ### Docker ###
 .env
+.env.azure.local
 !.env.example
 
 ### STS ###
