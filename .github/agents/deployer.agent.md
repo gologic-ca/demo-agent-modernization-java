@@ -209,8 +209,16 @@ Publish only the exact local image produced and inspected in Phase 3.
 4. Use `az acr repository show --name $ACR_NAME --image <app-name>:$IMAGE_TAG --query digest
    --output tsv` to confirm the tag is present in ACR and obtain its immutable `sha256:` digest.
    Treat a missing or empty digest as a publication failure.
-5. Run `az aks check-acr --name $AKS_CLUSTER_NAME --resource-group $AZURE_RESOURCE_GROUP --acr
-   $ACR_LOGIN_SERVER` to confirm the existing AKS cluster can pull from this registry.
+5. Verify AKS pull authorization from Azure RBAC metadata without creating a Kubernetes test Pod:
+   - Read the AKS kubelet identity object ID from the existing cluster's
+     `identityProfile.kubeletidentity.objectId`. Treat a missing identity as a failed check.
+   - Read the exact ACR resource ID with `az acr show`.
+   - Run `az role assignment list --assignee-object-id <kubelet-object-id> --scope
+     <acr-resource-id> --include-inherited --all` and require an assignment whose role definition
+     name is exactly `AcrPull`. Treat an inaccessible or missing role assignment as a failed check.
+   Never run `az aks check-acr`: that command creates a temporary Pod in `default`, which conflicts
+   with the demo's namespace isolation. The Validator will confirm the actual image pull through the
+   deployed application Pod.
 
 Do not attach or detach ACR, change Azure role assignments, create Kubernetes application resources,
 scaffold the Helm chart, or deploy the image in this phase. If ACR access is misconfigured, stop and
@@ -226,9 +234,9 @@ Digest: sha256:<digest> | unavailable
 AKS pull access: ✅ READY | ❌ FAILED | ⏭️ SKIPPED
 ```
 
-Continue only when the publication, digest lookup, and AKS pull-access check all succeed. Preserve
-the verified image reference and digest for the Helm phases; never expose registry credentials or
-access tokens in the report.
+Continue only when the publication, digest lookup, and read-only AKS kubelet `AcrPull` role check all
+succeed. Preserve the verified image reference and digest for the Helm phases; never expose registry
+credentials or access tokens in the report.
 
 ### Phase 5 — Plan
 
