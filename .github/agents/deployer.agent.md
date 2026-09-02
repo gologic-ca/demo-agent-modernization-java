@@ -8,8 +8,8 @@ tools: ['execute', 'read', 'edit', 'search', 'web', 'skill']
 <!--
   DEPLOYER AGENT
   - Runs after Dockerize (Step 7) in the Orchestrator pipeline
-  - Scope: Helm chart authoring + deployment ONLY — assumes the AKS cluster
-    ACR, and Key Vault already exist and are reachable via `az` / `kubectl` / `helm`
+  - Scope: Helm chart authoring + deployment ONLY — assumes the AKS cluster,
+    ACR, Key Vault, and dedicated namespace already exist and are reachable via `az` / `kubectl` / `helm`
   - Never provisions Azure infrastructure (no `az aks create`, `az acr create`, or Key Vault creation)
   - Never implements application code changes
 -->
@@ -33,7 +33,7 @@ Before starting, confirm these are set. If any are missing, **STOP** and tell th
 | `AZURE_TENANT_ID` | Microsoft Entra tenant containing the Key Vault and workload identity |
 | `AZURE_KEY_VAULT_IDENTITY_CLIENT_ID` | Client ID of the existing user-assigned managed identity federated with the demo ServiceAccount |
 | `JWT_SECRET_NAME` | Name of the JWT signing secret in Azure Key Vault (never its value) |
-| `K8S_NAMESPACE` | Dedicated namespace for the demo; must not be `default` or a Kubernetes system namespace |
+| `K8S_NAMESPACE` | Existing dedicated namespace for the demo; must not be `default` or a Kubernetes system namespace |
 
 ## Workflow
 
@@ -98,35 +98,43 @@ If a required local tool is missing or Azure authentication fails, likewise skip
 report.** Do not continue to discovery, create missing infrastructure, guess values, weaken
 namespace isolation, or attempt a workaround.
 
-### Phase 1 — Prepare the dedicated namespace
+### Phase 1 — Connect to the pre-provisioned namespace
 
 Run this phase only after every prerequisite check passes.
 
 1. Retrieve credentials for the existing AKS cluster into an isolated temporary kubeconfig. Do not
    overwrite or change the user's default Kubernetes context.
-2. Use that kubeconfig to run `kubectl cluster-info` and confirm the API server is reachable. Keep
-   using the same isolated kubeconfig for every later `kubectl` and `helm` command.
-3. Check whether `K8S_NAMESPACE` already exists:
-   - If it exists, reuse it and report `Namespace: ✅ REUSED`.
-   - If Kubernetes explicitly reports `NotFound`, create it and report `Namespace: ✅ CREATED`.
-   - For any other error, stop and report `Namespace: ❌ FAILED` with the exact error.
-4. Confirm the namespace can be read after creation or reuse before continuing.
+2. Use that kubeconfig to list ServiceAccounts explicitly with `--namespace $K8S_NAMESPACE`. A
+   successful response confirms both API reachability and access to the pre-provisioned namespace
+   without reading cluster-scoped Namespace objects or resources in another namespace. Keep using
+   the same isolated kubeconfig for every later `kubectl` and `helm` command.
+3. Confirm the current identity can create each resource type required by this workflow in
+   `K8S_NAMESPACE`: `deployments.apps`, `services`, `serviceaccounts`, `configmaps`,
+   `persistentvolumeclaims`, `secrets`, and
+   `secretproviderclasses.secrets-store.csi.x-k8s.io`. Use namespaced `kubectl auth can-i` checks
+   only; every result must be `yes`.
+4. Confirm the same identity cannot create a Deployment in `default` and cannot create Namespace
+   objects. Both `kubectl auth can-i` checks must return `no`; otherwise stop because namespace
+   isolation is not enforced.
 
 Namespace rules:
 
-- Never create, deploy to, modify, or delete resources in `default` or a Kubernetes system
-  namespace.
-- Never delete and recreate an existing namespace.
+- Never create, update, delete, list, or get Namespace objects. Namespace lifecycle belongs to the
+  existing infrastructure and is outside the Deployer's scope.
+- Never query, deploy to, or modify resources in `default`, a Kubernetes system namespace, or any
+  namespace other than `K8S_NAMESPACE`, except for the explicit negative `kubectl auth can-i`
+  isolation check against `default`.
 - Never delete the dedicated namespace as part of deployment or failure handling.
 - Do not change the current namespace in the user's default Kubernetes context.
 - Every later namespaced `kubectl` command must explicitly use `--namespace $K8S_NAMESPACE`.
 - Every later Helm command must explicitly use `--namespace $K8S_NAMESPACE`.
 - Remove the temporary kubeconfig after the Deployer finishes or stops; this cleanup must not alter
   the cluster or the user's default kubeconfig.
-- If namespace preparation fails, stop. Do not build or push an image and do not scaffold the chart.
+- If namespace access or isolation validation fails, stop. Do not build or push an image and do not
+  scaffold the chart.
 
-Report the AKS cluster name and exactly one namespace result (`CREATED`, `REUSED`, or `FAILED`).
-Never continue unless the result is `CREATED` or `REUSED`.
+Report the AKS cluster name and exactly one namespace result (`ACCESSIBLE` or `FAILED`). Never
+continue unless the result is `ACCESSIBLE` and both negative isolation checks return `no`.
 
 ### Phase 2 — Discover
 
@@ -137,7 +145,7 @@ Never continue unless the result is `CREATED` or `REUSED`.
 
 ### Phase 3 — Build the local production image
 
-Build the image only after namespace preparation and discovery succeed.
+Build the image only after namespace access validation and discovery succeed.
 
 1. Determine the short Git commit SHA and use it as `IMAGE_TAG`. Never use `latest`, a timestamp,
    or an untraceable mutable tag.
@@ -210,6 +218,8 @@ access tokens in the report.
 Prepare a concise chart plan before writing files:
 
 - Derive a lowercase DNS-1123 chart name and release name from the application name.
+- Use the derived release name as the exact ServiceAccount name so the pre-provisioned Workload
+  Identity federation has a deterministic Kubernetes subject.
 - Use `helm/<chart-name>` as the chart path.
 - Use the exact ACR repository, `IMAGE_TAG`, and digest verified in Phase 4.
 - Keep one replica because the demo uses a single SQLite database file.
@@ -264,7 +274,8 @@ Rules:
   not mounted concurrently by an old and a new pod.
 - Mount the persistent volume at `/app/data` and configure the SQLite datasource to use that path.
 - Configure the Service as `ClusterIP` on port `8080`.
-- Configure the dedicated ServiceAccount without automatically mounting a Kubernetes API token.
+- Configure the dedicated ServiceAccount with the exact release name and without automatically
+  mounting a Kubernetes API token.
 - Run the container as the Dockerfile's non-root UID/GID and disable privilege escalation.
 - Add startup, readiness, and liveness probes using the discovered Actuator health endpoint.
 - Never hardcode a namespace in chart templates; Helm receives `--namespace $K8S_NAMESPACE` when
@@ -308,8 +319,10 @@ First perform these read-only checks:
 1. Derive the exact ServiceAccount name rendered by the chart and the required federated subject:
    `system:serviceaccount:<K8S_NAMESPACE>:<service-account-name>`.
 2. Read the existing AKS configuration and confirm all of the following are enabled and non-empty:
-   the OIDC issuer URL, Workload Identity, and the `azureKeyvaultSecretsProvider` add-on. Also confirm
-   the cluster has the `secretproviderclasses.secrets-store.csi.x-k8s.io` CRD.
+   the OIDC issuer URL, Workload Identity, and the `azureKeyvaultSecretsProvider` add-on. Confirm the
+   `SecretProviderClass` API is available by running a namespaced `kubectl get
+   secretproviderclasses.secrets-store.csi.x-k8s.io --namespace $K8S_NAMESPACE`. Treat a successful
+   `No resources found` response as ready. Never query the cluster-scoped CRD object directly.
 3. Resolve exactly one existing user-assigned managed identity whose client ID equals
    `AZURE_KEY_VAULT_IDENTITY_CLIENT_ID`. Record its resource ID and principal ID without exposing
    credentials.
@@ -376,9 +389,9 @@ from Phase 1 is still active.
 
 Perform these final checks before the Helm operation:
 
-1. Reconfirm that the isolated kubeconfig targets `AKS_CLUSTER_NAME`, that `K8S_NAMESPACE` is still
-   safe and `Active`, and that every command explicitly uses this namespace. Never use
-   `--create-namespace` because Phase 1 owns namespace creation.
+1. Reconfirm that the isolated kubeconfig targets `AKS_CLUSTER_NAME`, that the namespaced access
+   check from Phase 1 still succeeds, and that every command explicitly uses `K8S_NAMESPACE`.
+   Never use `--create-namespace` because namespace lifecycle belongs to the existing infrastructure.
 2. Re-query the ACR tag and confirm its digest still equals `IMAGE_DIGEST`. Stop if the tag is
    missing or points to a different image.
 3. Re-run `helm lint` and a server-side dry run using the final values and
