@@ -162,10 +162,18 @@ Build the image only after namespace access validation and discovery succeed.
    `Dockerfile`, `build.gradle`, `gradle/`, and `src/`. If any exist, stop because the SHA would not
    identify the image contents accurately. Unrelated changes outside the Docker build context do not
    block the build.
-3. Read the AKS node architecture from the existing cluster using the isolated kubeconfig. All
-   schedulable nodes must report one supported architecture (`amd64` or `arm64`). If the cluster has
-   mixed or unsupported architectures, stop and report that a multi-architecture image strategy is
-   required.
+3. Determine the AKS architecture from Azure control-plane metadata without reading Kubernetes
+   `Node` resources or requesting cluster-wide Kubernetes permissions:
+   - Read the cluster location, then use `az aks nodepool list` to collect the exact VM size of every
+     configured node pool.
+   - Resolve each exact VM size with `az vm list-skus` for that location and read its
+     `CpuArchitectureType` capability. Match exact SKU names; do not accept a partial size match.
+   - Normalize Azure `x64` to Docker/Kubernetes `amd64` and Azure `Arm64` to `arm64`.
+   - Continue only when every node pool resolves successfully and all pools use one supported
+     architecture. If a SKU cannot be resolved or architectures are mixed, stop and report that a
+     verified multi-architecture image strategy is required. Never guess or default to the local
+     machine's architecture.
+   Never run `kubectl get nodes` and never request permission to read Kubernetes `Node` resources.
 4. Build only the Dockerfile's `production` target for `linux/<aks-architecture>`. Tag the local
    image as `$ACR_LOGIN_SERVER/<app-name>:$IMAGE_TAG`; tagging with the ACR address does not publish
    it.
