@@ -60,11 +60,14 @@ Set-Content -Path .java-version -Value "21" -NoNewline
 
 ### 3. Activate the version with jabba
 
-Run:
+**Non-interactive shells (e.g. CI, agents, scripts) must dot-source `jabba.ps1` first.** `jabba` resolves to `jabba.exe`, a standalone binary that cannot modify its parent process's environment. The PowerShell function that wraps it and actually sets `JAVA_HOME`/`PATH` is defined in `jabba.ps1` and normally loaded via `$PROFILE` — which is skipped in non-interactive sessions. Without this step, `jabba use` appears to succeed but silently has no effect on `JAVA_HOME`.
 
 ```powershell
+. "$HOME\.jabba\jabba.ps1"
 jabba use $TARGET_VERSION
 ```
+
+In an interactive shell where `$PROFILE` is already loaded, plain `jabba use $TARGET_VERSION` is sufficient.
 
 jabba resolves the major version to the best matching installed alias automatically and sets
 `JAVA_HOME` for the current PowerShell session.
@@ -124,5 +127,7 @@ Then restart the PowerShell session so the `jabba` shim is on `PATH`.
 | `jabba: command not found` | jabba is not installed; see **Installing jabba** above |
 | `unable to find version "X"` from jabba | Run `jabba ls` and use the closest full alias, or `jabba install` the missing version |
 | `java -version` still shows old version after `jabba use` | `jabba use` only affects the current session; open a fresh PowerShell window and re-run `jabba use` |
+| `jabba use` runs without error but `JAVA_HOME`/`java -version` don't change (non-interactive shell) | `jabba.ps1` was not dot-sourced, so the real `jabba` PowerShell function never loaded — `Get-Command jabba` resolves to `jabba.exe` instead. Run `. "$HOME\.jabba\jabba.ps1"` first, then retry `jabba use $TARGET_VERSION` in the same session |
+| A stale system `java` (e.g. Oracle's `javapath` shim) shadows the jabba-managed JDK | Check `Get-Command java -All` — if an entry other than `$HOME\.jabba\jdk\...` comes first, or `java -version` crashes with an access violation, remove/reorder the conflicting entry from the system/user PATH and start a fresh session |
 | Gradle still uses wrong JDK | Gradle reads `JAVA_HOME`; jabba sets it automatically, but confirm with `$env:JAVA_HOME` before running Gradle |
 | `Set-ExecutionPolicy` error when installing jabba | Run `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` first, then retry the install |
