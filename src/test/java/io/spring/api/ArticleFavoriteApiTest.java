@@ -19,6 +19,7 @@ import io.spring.core.article.Tag;
 import io.spring.core.favorite.ArticleFavorite;
 import io.spring.core.favorite.ArticleFavoriteRepository;
 import io.spring.core.user.User;
+import io.spring.infrastructure.mybatis.readservice.ArticleFavoritesReadService;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -40,6 +41,8 @@ public class ArticleFavoriteApiTest extends TestWithCurrentUser {
   @MockBean private ArticleRepository articleRepository;
 
   @MockBean private ArticleQueryService articleQueryService;
+
+  @MockBean private ArticleFavoritesReadService articleFavoritesReadService;
 
   private Article article;
 
@@ -70,6 +73,31 @@ public class ArticleFavoriteApiTest extends TestWithCurrentUser {
                 false));
     when(articleQueryService.findBySlug(eq(articleData.getSlug()), eq(user)))
         .thenReturn(Optional.of(articleData));
+  }
+
+  @Test
+  public void should_get_favorites_count_of_an_article_success() throws Exception {
+    // TC-1 — returns favoritesCount matching the article's current favorite count, no auth
+    when(articleFavoritesReadService.articleFavoriteCount(eq(article.getId()))).thenReturn(3);
+
+    given()
+        .when()
+        .get("/articles/{slug}/favorite/count", article.getSlug())
+        .prettyPeek()
+        .then()
+        .statusCode(200)
+        .body("favoritesCount", equalTo(3));
+  }
+
+  @Test
+  public void should_return_404_when_article_not_found_for_favorites_count() throws Exception {
+    // TC-2 — unknown slug returns 404
+    given()
+        .when()
+        .get("/articles/{slug}/favorite/count", "unknown-slug")
+        .prettyPeek()
+        .then()
+        .statusCode(404);
   }
 
   @Test

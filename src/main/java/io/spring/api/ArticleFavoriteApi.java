@@ -8,11 +8,13 @@ import io.spring.core.article.ArticleRepository;
 import io.spring.core.favorite.ArticleFavorite;
 import io.spring.core.favorite.ArticleFavoriteRepository;
 import io.spring.core.user.User;
+import io.spring.infrastructure.mybatis.readservice.ArticleFavoritesReadService;
 import java.util.HashMap;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +27,7 @@ public class ArticleFavoriteApi {
   private ArticleFavoriteRepository articleFavoriteRepository;
   private ArticleRepository articleRepository;
   private ArticleQueryService articleQueryService;
+  private ArticleFavoritesReadService articleFavoritesReadService;
 
   @PostMapping
   public ResponseEntity favoriteArticle(
@@ -34,6 +37,19 @@ public class ArticleFavoriteApi {
     ArticleFavorite articleFavorite = new ArticleFavorite(article.getId(), user.getId());
     articleFavoriteRepository.save(articleFavorite);
     return responseArticleData(articleQueryService.findBySlug(slug, user).get());
+  }
+
+  @GetMapping(path = "/count")
+  public ResponseEntity favoriteCount(@PathVariable("slug") String slug) {
+    Article article =
+        articleRepository.findBySlug(slug).orElseThrow(ResourceNotFoundException::new);
+    int count = articleFavoritesReadService.articleFavoriteCount(article.getId());
+    return ResponseEntity.ok(
+        new HashMap<String, Object>() {
+          {
+            put("favoritesCount", count);
+          }
+        });
   }
 
   @DeleteMapping
