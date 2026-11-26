@@ -1,0 +1,52 @@
+name: demo-agent-modernization-java
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    image: demo-agent-modernization-java:dev
+    container_name: demo-agent-app
+    ports:
+      - "8080:8080"   # HTTP API
+      - "5005:5005"   # JDWP remote debug port
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your .env file}
+      DATASOURCE_URL: ${DATASOURCE_URL:-jdbc:sqlite:/app/data/dev.db}
+      DEFAULT_IMAGE_URL: ${DEFAULT_IMAGE_URL:-https://static.productionready.io/images/smiley-cyrus.jpg}
+      JWT_SESSION_TIME: ${JWT_SESSION_TIME:-86400}
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - gradle-cache:/home/appuser/.gradle
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/actuator/health | grep -q '^200$' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    restart: unless-stopped
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  gradle-cache:

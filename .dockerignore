@@ -1,0 +1,62 @@
+# VCS
+.git
+.github
+.gitignore
+
+# Build outputs / caches
+build/
+.gradle/
+bin/
+out/
+*.class
+
+# Gradle wrapper distribution cache (kept: gradlew, gradlew.bat, gradle/wrapper/*)
+gradle/wrapper/dists/
+
+# Local SQLite databases (mounted at runtime instead)
+data/
+*.db
+*.db-journal
+
+# Docker
+Dockerfile
+Dockerfile.*
+docker-compose*.yml
+.dockerignore
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docs / misc project assets not needed in the image
+docs/
+bruno/
+README.md
+LICENSE
+example-logo.png
+graphql-schema.png
+package-lock.json
+skills-lock.json
+.agents/
+
+# Test reports
+**/test-results/
+**/reports/

@@ -1,0 +1,20 @@
+# Automatically merged by `docker compose up` alongside docker-compose.yml.
+# Adds source bind-mounts for hot-reload during local development so edits
+# on the host trigger Gradle's continuous build inside the container without
+# rebuilding the image.
+services:
+  app:
+    build:
+      target: development
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    volumes:
+      - ./src:/workspace/src
+      - ./build.gradle:/workspace/build.gradle
+      - ./gradle:/workspace/gradle
+      - ./gradlew:/workspace/gradlew
+      - ./data:/app/data
+      - gradle-cache:/home/appuser/.gradle
+    ports:
+      - "8080:8080"
+      - "5005:5005"

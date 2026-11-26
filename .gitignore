@@ -4,6 +4,11 @@
 !gradle/wrapper/gradle-wrapper.jar
 *.db
 
+### Docker ###
+.env
+.env.azure.local
+!.env.example
+
 ### STS ###
 .apt_generated
 .classpath

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demo-agent-modernization-java
+description: Helm chart for the RealWorld Java demo on AKS
+type: application
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

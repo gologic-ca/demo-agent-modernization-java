@@ -1,0 +1,3 @@
+Application Service: {{ include "demo-agent-modernization-java.fullname" . }}:{{ .Values.service.port }}
+Health endpoint: /actuator/health
+Internal DNS: {{ include "demo-agent-modernization-java.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
